@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChemQuest RPG — Laboratório de Química Analítica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============ TELA 1: ENTRADA ============ -->
+  <section id="tela-login" class="tela centro">
+    <div class="caixa pilha" style="max-width:760px;width:100%;padding:24px">
+      <div style="text-align:center">
+        <span class="selo pixel">LABORATÓRIO DE QUÍMICA ANALÍTICA</span>
+        <h1 class="pixel" style="font-size:18px;color:var(--ambar);margin:12px 0 8px">CHEMQUEST RPG</h1>
+        <p style="color:var(--txt2);margin:0">Evolua de estagiário(a) a analista: cada fase é um desafio real de bancada.
+          Seus dados são <strong>exclusivos da sua matrícula</strong> e o laudo é corrigido pelo servidor do professor.</p>
+      </div>
+
+      <div class="grade2">
+        <div><label class="rot" for="in-nome">Nome completo</label>
+          <input id="in-nome" class="campo" type="text" maxlength="80" placeholder="Ex.: Maria Clara Silva"></div>
+        <div><label class="rot" for="in-mat">Matrícula</label>
+          <input id="in-mat" class="campo" type="text" maxlength="20" placeholder="Ex.: 2026014589"></div>
+        <div><label class="rot" for="in-turma">Turma</label>
+          <select id="in-turma" class="campo"></select></div>
+        <div><label class="rot" for="in-pin">PIN (4 a 8 dígitos)</label>
+          <input id="in-pin" class="campo" type="password" inputmode="numeric" maxlength="8" placeholder="Crie no 1º acesso e guarde"></div>
+      </div>
+
+      <div>
+        <label class="rot">Escolha seu personagem</label>
+        <div class="grade3" id="classes">
+          <button type="button" class="cartao-classe sel" data-classe="pesquisador">
+            <canvas id="prev-pesquisador" width="64" height="64"></canvas>
+            <b style="color:#fcd34d">Pesquisador</b>Jaleco branco &amp; óculos de proteção</button>
+          <button type="button" class="cartao-classe" data-classe="pesquisadora">
+            <canvas id="prev-pesquisadora" width="64" height="64"></canvas>
+            <b style="color:#6ee7b7">Pesquisadora</b>Jaleco branco &amp; precisão analítica</button>
+          <button type="button" class="cartao-classe" data-classe="alquimista">
+            <canvas id="prev-alquimista" width="64" height="64"></canvas>
+            <b style="color:#d8b4fe">Alquimista</b>Manto arcano &amp; domínio das soluções</button>
+        </div>
+      </div>
+
+      <div id="login-erro" class="aviso aviso-erro oculto"></div>
+      <button id="btn-entrar" type="button" class="btn btn-ambar btn-grande">▶ ENTRAR NO LABORATÓRIO</button>
+      <p style="font-size:11px;color:var(--txt3);margin:0;text-align:center">
+        No primeiro acesso, o PIN que você digitar fica vinculado à sua matrícula. Nos próximos, use o mesmo PIN (em qualquer aparelho) para continuar de onde parou.</p>
+    </div>
+  </section>
+
+  <!-- ============ TELA 2: MAPA DE FASES ============ -->
+  <section id="tela-hub" class="tela oculto pilha">
+    <div class="caixa hub-topo">
+      <div class="hud-id">
+        <canvas id="hub-avatar" width="32" height="32"></canvas>
+        <div><div id="hub-nome" style="font-weight:700"></div>
+          <div id="hub-meta" style="font-size:12px;color:var(--txt3)"></div></div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--txt3);margin-bottom:4px">Nível: <strong id="hub-nivel" style="color:var(--ciano)"></strong> · <span id="hub-xp"></span></div>
+        <div class="barra-xp"><div id="hub-barra" style="width:0%"></div></div>
+      </div>
+      <button id="btn-sair" type="button" class="btn">Sair</button>
+    </div>
+    <h2 class="pixel" style="font-size:12px;color:var(--ciano);margin:20px 0 0">🗺️ MAPA DE FASES</h2>
+    <div id="trilha" class="trilha"></div>
+    <div id="hub-msg" class="aviso aviso-info oculto"></div>
+  </section>
+
+  <!-- ============ TELA 3: FASE (MUNDO) ============ -->
+  <section id="tela-jogo" class="tela oculto">
+    <header class="caixa hud">
+      <div class="hud-id">
+        <canvas id="hud-avatar" width="32" height="32"></canvas>
+        <div><div id="hud-nome" style="font-weight:700"></div>
+          <div id="hud-fase" style="font-size:12px;color:var(--txt3)"></div></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <div class="pilula">Rigor técnico:<strong id="hud-rigor" style="color:var(--verde)">100 pts</strong></div>
+        <div class="pilula">Envios do laudo:<strong id="hud-tent" style="color:var(--ambar)">0 / 3</strong></div>
+        <button id="btn-mapa" type="button" class="btn">🗺️ Mapa</button>
+      </div>
+    </header>
+
+    <div class="jogo-grade">
+      <div class="pilha" style="--g:12px">
+        <div class="caixa mapa">
+          <canvas id="mapa-canvas" width="720" height="440"></canvas>
+          <div id="dica" class="oculto"></div>
+        </div>
+        <div class="caixa dialogo">
+          <div class="dialogo-topo"><span id="dlg-quem">PROFESSOR</span>
+            <span>WASD / setas para andar · Espaço ou E para interagir</span></div>
+          <p id="dlg-texto"></p>
+        </div>
+        <div class="caixa dpad-area">
+          <div class="dpad">
+            <span></span><button type="button" class="btn" data-dir="arrowup">▲</button><span></span>
+            <button type="button" class="btn" data-dir="arrowleft">◀</button><span></span>
+            <button type="button" class="btn" data-dir="arrowright">▶</button>
+            <span></span><button type="button" class="btn" data-dir="arrowdown">▼</button><span></span>
+          </div>
+          <button id="btn-acao" type="button" class="btn btn-ambar">INTERAGIR</button>
+        </div>
+      </div>
+
+      <aside class="pilha lateral">
+        <div class="caixa">
+          <h2 style="color:var(--ciano)">📌 MISSÃO</h2>
+          <ul id="checklist" class="lista"></ul>
+        </div>
+        <div class="caixa">
+          <h2 style="color:var(--ambar)">📓 CADERNO</h2>
+          <div id="caderno" class="caderno"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ MODAL GENÉRICO ============ -->
+  <div id="modal" class="oculto">
+    <div class="caixa" id="modal-caixa">
+      <div class="modal-topo">
+        <div><span id="modal-kicker"></span><h2 id="modal-titulo"></h2></div>
+        <button id="modal-fechar" type="button" class="btn">✕ Voltar</button>
+      </div>
+      <div id="modal-corpo" class="pilha"></div>
+    </div>
+  </div>
+
+  <div id="carregando" class="oculto">CONSULTANDO O SERVIDOR...</div>
+
+  <script src="js/config.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/fases/fase1.js"></script>
+  <script src="js/fases/fase2.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
